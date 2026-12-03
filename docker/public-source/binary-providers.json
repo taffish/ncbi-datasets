@@ -1,11 +1,11 @@
 {
-  "upstream_version": "18.41.1",
+  "upstream_version": "18.42.0",
   "method": "union of embedded source paths and DWARF compile units; not complete SBOM",
   "binaries": [
     {
       "architecture": "amd64",
       "command": "datasets",
-      "sha256": "12175dc189c82a41c515dd791195f334b1b177cd2671a1de8210b480af356692",
+      "sha256": "76c0526620d5ab41932acb2fc355b9b2558ec5e10b1ab81ef8ce50fbc6240767",
       "go_version": "go1.23.4 X:nocoverageredesign",
       "module_info": "",
       "embedded_external_providers": [
@@ -54,7 +54,7 @@
     {
       "architecture": "amd64",
       "command": "dataformat",
-      "sha256": "8bf3e331b0d1ab453b5adaf03a549a615a12e30a9e264af328bc5f9c53197832",
+      "sha256": "c70337d303cd66979b3d796cd80535fbfd96dedb02dce07c9502d28fa289b7dd",
       "go_version": "go1.23.4 X:nocoverageredesign",
       "module_info": "",
       "embedded_external_providers": [
@@ -201,7 +201,7 @@
     {
       "architecture": "arm64",
       "command": "datasets",
-      "sha256": "e94fe286fb488012d99788b4a607da7291854c85763b8e1cdafdca5a4497e597",
+      "sha256": "f11a2e14fc67502f51150fda5fa3c578261d17a3b100cb1d52994e2a17d9b070",
       "go_version": "go1.23.4 X:nocoverageredesign",
       "module_info": "",
       "embedded_external_providers": [
@@ -250,7 +250,7 @@
     {
       "architecture": "arm64",
       "command": "dataformat",
-      "sha256": "c1fe129ea75b7fe78e9cf20a81abd3df7c273282e68cf43273267b66b16114d6",
+      "sha256": "5b276df791726dd30a4c3f8193dfe9b47f2c9f9f75b78733572ba53963584085",
       "go_version": "go1.23.4 X:nocoverageredesign",
       "module_info": "",
       "embedded_external_providers": [

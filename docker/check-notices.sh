@@ -4,9 +4,9 @@ set -eu
 trap 'status=$?; if [ "$status" -ne 0 ]; then printf "[FAIL] notice-integrity exit=%s\n" "$status" >&2; fi' 0
 root=${1:-/opt/ncbi-datasets/share/licenses/third-party}
 cd "$root"
-printf '%s\n' '3d8c39259e168ae3d144c13760da958230476a65608862f732fd8da1d02a2531  SHA256SUMS' | sha256sum -c - >/dev/null
+printf '%s\n' 'bfdd7bdb08c7d9f3fbfd52815df85e475fa96962179737f6cf573c78f7f7d724  SHA256SUMS' | sha256sum -c - >/dev/null
 sha256sum -c SHA256SUMS >/dev/null
-test "$(find . -type f | wc -l)" -eq 215
+test "$(find . -type f | wc -l)" -eq 214
 test -z "$(find . -type l)"
 grep -Fx 'notice_obligations_review=complete-for-audited-components' coverage.txt >/dev/null
 grep -Fx 'binary_sbom_complete=false' coverage.txt >/dev/null

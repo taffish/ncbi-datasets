@@ -6,7 +6,7 @@ for TAFFISH. It fixes the client binaries, not the contents of NCBI's live servi
 Package identity:
 
 - command: `taf-ncbi-datasets`; kind: `tool`
-- version: `18.41.1-r1`; image: `ghcr.io/taffish/ncbi-datasets:18.41.1-r1`
+- version: `18.42.0-r1`; image: `ghcr.io/taffish/ncbi-datasets:18.42.0-r1`
 - default command: `datasets`; companion: `dataformat`
 - native platforms: `linux/amd64`, `linux/arm64`
 - packaging license: Apache-2.0; NCBI code: Public Domain / United States Government Work
@@ -16,11 +16,12 @@ Package identity:
 The two unmodified official Linux binaries query/download selected NCBI data
 packages, rehydrate dehydrated packages, and format local metadata as TSV or
 XLSX. `dataformat catalog` also inspects package inventories.
-[Upstream v18.41.1](https://github.com/ncbi/datasets/releases/tag/v18.41.1) describes
-internal performance and reliability improvements. Its public source tag points
-to the same commit as v18.41.0; the official release binaries have new hashes.
+[Upstream v18.42.0](https://github.com/ncbi/datasets/releases/tag/v18.42.0) removes
+the monkey dependency, updates fungal ANI documentation, and describes internal
+performance and reliability improvements. Public CLI Go source is unchanged from
+v18.41.1; dependency declarations and OpenAPI descriptions have changed.
 This package distributes those executables without modification. Both
-`dataformat version` and `dataformat --version` identify this release as `18.41.1`.
+`dataformat version` and `dataformat --version` identify this release as `18.42.0`.
 Existing taxonomy names reports can include in-part names when supplied by NCBI;
 this is not a new feature introduced by this patch release.
 
@@ -41,7 +42,7 @@ No GPU, service port or display setup is required.
 ## Install and Use
 
 Install with the normal TAFFISH Hub command after this candidate is published.
-The pinned install command is `taf install ncbi-datasets 18.41.1-r1`.
+The pinned install command is `taf install ncbi-datasets 18.42.0-r1`.
 Maintainers can run `taf check` and `taf build` in the source checkout;
 installed users run the wrapper directly:
 
@@ -155,9 +156,9 @@ dummy value; no real credential is required or recorded.
 
 ## Reproducibility and Build Design
 
-- tag: `v18.41.1`; commit: `9d66d2bcb321612e0e03fc1b43cc18f5e75137eb`
-- amd64 archive SHA256: `e634935226826ea22e0b938e68752ab5cf1005f252aadfb43e9323d26a7119e6`
-- arm64 archive SHA256: `b763e61ceefb0e5703ef91d448befa68e441cb919feded9d85c03f4343bcd8a7`
+- tag: `v18.42.0`; commit: `596112420eecfe8cf4ead6e02b5a563efa4ff35f`
+- amd64 archive SHA256: `3f8ca3d1ec9b5b8ebdd5dc89e927745526ddfb536586033ed33fdf28e1af1b32`
+- arm64 archive SHA256: `9729e330cb69ad4c363d5af49284aeaf3e98ef830886393eb9aafcc99f81fb90`
 - BusyBox `1.37.0-musl` final base and Debian builder are digest-pinned in Dockerfile
 - context: app root, `docker build -f docker/Dockerfile .`, matching canonical Action
 
@@ -165,7 +166,7 @@ Per-platform provenance: `/opt/ncbi-datasets/share/doc/ncbi-datasets/source.txt`
 Official binaries stay unmodified. Build-only tools and downloads do not enter
 the final image. Native build self-checks cover stable executable identity and the integrity of the fixed distribution materials. The full help, formatting, network and read-only tests run after the build. Cross-build layers do not execute target binaries. Provenance records the official ZIP digest for each architecture.
 
-`datasets --version` returns `datasets version: 18.41.1`. Both official `dataformat` version forms return `18.41.1`; the wrapper neither rewrites nor manufactures these strings.
+`datasets --version` returns `datasets version: 18.42.0`. Both official `dataformat` version forms return `18.42.0`; the wrapper neither rewrites nor manufactures these strings.
 
 ## Testing and Candidate Boundary
 
@@ -191,8 +192,8 @@ claim exact dependency versions or determine vulnerability status. The observed
 libraries' permissive notice requirements can be addressed without requiring
 NCBI to publish all private application source or reply to a request first.
 Any subsequently identified component or concrete unmet obligation requires
-renewed review. The unlicensed `bou.ke/monkey` source is excluded: it is a public
-module declaration without NCBI imports or observed binary linkage.
+renewed review. Upstream has removed `bou.ke/monkey` from the public dependency
+declarations in this release; its code is not downloaded or distributed.
 
 This package’s release notes record the measured image sizes, offline and real-wrapper checks. Small online metadata requests exercise connectivity at validation time; they do not certify future service availability, production data, or the scientific accuracy of individual NCBI records. View downloads as user-selected artifacts and retain their provenance.
 

@@ -139,8 +139,8 @@ class Notices(unittest.TestCase):
             out = Path(tmp)/'out'
             with self.assertRaisesRegex(ValueError,'missing cached'):
                 c.collect(ROOT/'notices.lock.json',ROOT/'public-source',Path(tmp)/'cache',out,False)
-            self.assertIn('included_in_notice_or_source_payload=false',
-                          (out/'excluded/bou.ke__monkey.txt').read_text())
+            self.assertNotIn('bou.ke/monkey', {m['module'] for m in self.lock['modules']})
+            self.assertFalse((out/'excluded/bou.ke__monkey.txt').exists())
             self.assertFalse((out/'sources/bou.ke__monkey@v1.0.2.zip').exists())
 
 

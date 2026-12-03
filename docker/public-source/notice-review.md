@@ -1,4 +1,4 @@
-# NCBI Datasets 18.41.1：第三方告知复核
+# NCBI Datasets 18.42.0：第三方告知复核
 
 这是固定候选的封装告知审查，不是完整二进制 SBOM，也不是法律保证。
 上游两个程序原样分发；包内的 NCBI Public Domain 告知只覆盖 NCBI 自有部分，
@@ -9,10 +9,10 @@
 - `binary-providers.json` 绑定四个官方二进制 SHA256，合并 DWARF compilation unit 与
   嵌入源码路径的 provider 证据。包括字符串扫描漏掉的 grpc-gateway/v2/runtime。
 - `go.mod`/`go.sum` 是 NCBI 固定 commit 的公开 datasets 声明，不冒充 dataformat 锁。
-  22 个声明中保留 21 个许可模块的原始源码 ZIP、告知与校验；MPL-2.0 的
+  21 个声明均保留原始源码 ZIP、告知与校验；MPL-2.0 的
   go-cleanhttp / go-retryablehttp 对应公开源码随包提供，未修改这些模块。
-- `bou.ke/monkey` 的 LICENSE 不授予使用许可。它只有公开依赖声明，没有 NCBI
-  源码 import 或四个二进制中的链接证据；不下载、执行或分发其代码，仅保留排除记录。
+- 上游已从本版本公开 go.mod/go.sum 移除 `bou.ke/monkey`；本候选不再包含其
+  依赖声明或旧排除记录，也不下载、执行或分发其代码。
 - dataformat 的 20 个已观察 provider 全部有独立的许可参考来源。参考 ZIP 用 SHA256
   和 Go checksum database 的 h1 校验，完整保留原始文件级版权与嵌入告知，另外提供
   可直接阅读的 LICENSE/NOTICE/AUTHORS/PATENTS 与版权注释片段。
@@ -20,12 +20,15 @@
   （grpc-gateway 的 LICENSE.txt）。历史原文/commit/digest 均保留。参考源码版本只用于
   定位告知文本；实际 dataformat 依赖版本未知，字段保持 null，不能用于漏洞版本判断。
 
-## 本次更新差异复核（2026-11-13）
+## 本次更新差异复核（2026-12-02）
 
-重新校验 v18.41.1 的两个官方 ZIP 和四个静态 ELF。公开 v18.41.0 与 v18.41.1
-指向同一提交 9d66d2bcb321612e0e03fc1b43cc18f5e75137eb；公开 go.mod/go.sum
-逐字一致。四个程序字节身份变化，但观察到的 provider、DWARF 外部包集合、Go 1.23.4
-身份和空模块表与 18.41.0 一致。此次公开发布说明仅列内部性能/可靠性改进。
+重新校验 v18.42.0 的两个官方 ZIP 和四个静态 ELF。公开源码固定在
+596112420eecfe8cf4ead6e02b5a563efa4ff35f；相对 v18.41.1，公开 go.mod/go.sum
+移除 monkey 声明，另有 OpenAPI 字段更新，公开 CLI Go 源码没有变化。
+四个程序字节身份变化，但观察到的 provider、DWARF 外部包集合、Go 1.23.4
+身份和空模块表与 18.41.1 一致。本轮扫描兼容上游 Bazel 外部源码路径的新分隔符，
+并要求 provider 非空，避免把扫描格式变化误认为依赖消失。
+发布说明列出移除 monkey、真菌 ANI 文档及内部性能/可靠性改进。
 NCBI 许可原文保持不变，沿用完整原告知；不将同一公开提交推断为私有二进制完全相同。
 
 按当前四个二进制重新绑定审查记录与文件哈希，所有引用源码仍按原 SHA256 和 h1
