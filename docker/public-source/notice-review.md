@@ -1,4 +1,4 @@
-# NCBI Datasets 18.43.0：第三方告知复核
+# NCBI Datasets 18.44.0：第三方告知复核
 
 这是固定候选的封装告知审查，不是完整二进制 SBOM，也不是法律保证。
 上游两个程序原样分发；包内的 NCBI Public Domain 告知只覆盖 NCBI 自有部分，
@@ -20,15 +20,14 @@
   （grpc-gateway 的 LICENSE.txt）。历史原文/commit/digest 均保留。参考源码版本只用于
   定位告知文本；实际 dataformat 依赖版本未知，字段保持 null，不能用于漏洞版本判断。
 
-## 本次更新差异复核（2026-12-17）
+## 本次更新差异复核（2026-12-21）
 
-官方 v18.43.0 tag 指向 baf3d95adfed556bd866898cf5ad4e4ba34b01a8。
-相对 v18.42.0，公开仓库差异只在两份 OpenAPI 文件。发布说明补充了
-分类名称中 in-part names 的定义和名称发布政策。NCBI 告知正文逐字保留，
-包内仅少上游文件末尾的空白行。公开 datasets 的 go.mod 和 go.sum 与前版逐字节一致。官方两份 Linux ZIP
-按 Release SHA256 和字节数校验。重新审阅四个静态 ELF 的 Go build-info、
-内嵌 provider 路径及 DWARF 外部包集合，四个文件的 SHA256 均变化，
-Go 1.23.4、空模块信息和每个命令观察到的 provider 与包集合均保持一致。
+官方 v18.44.0 和 v18.43.0 均指向 baf3d95adfed556bd866898cf5ad4e4ba34b01a8。
+上游记录了内部维护。公开源码归档逐字节一致，go.mod 和 go.sum 与原件一致。
+包内 NCBI 告知仅少上游文件末尾的空白行。两份 Linux ZIP 分别按本版 Release
+的 SHA256 和字节数校验。四个静态 ELF 的 SHA256 均变化。逐份重查
+Go build-info、内嵌 provider 路径、DWARF 外部包，Go 1.23.4、空模块
+信息及每个命令可观察的 provider 和包集合保持一致。
 
 按当前四个二进制重新绑定审查记录与文件哈希，所有引用源码仍按原 SHA256 和 h1
 验真。未发现需要新增告知来源的 provider 差异；此判断不等于完整依赖枚举或安全认证。

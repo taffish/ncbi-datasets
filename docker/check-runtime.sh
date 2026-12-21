@@ -18,7 +18,7 @@ check() {
     exit 1
   fi
 }
-check 'datasets version: 18.43.0' datasets --version
-check '18.43.0' dataformat version
-check '18.43.0' dataformat --version
-printf '%s\n' '[OK] runtime identity: datasets 18.43.0; dataformat version/--version 18.43.0'
+check 'datasets version: 18.44.0' datasets --version
+check '18.44.0' dataformat version
+check '18.44.0' dataformat --version
+printf '%s\n' '[OK] runtime identity: datasets 18.44.0; dataformat version/--version 18.44.0'

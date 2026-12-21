@@ -6,7 +6,7 @@ for TAFFISH. It fixes the client binaries, not the contents of NCBI's live servi
 Package identity:
 
 - command: `taf-ncbi-datasets`; kind: `tool`
-- version: `18.43.0-r1`; image: `ghcr.io/taffish/ncbi-datasets:18.43.0-r1`
+- version: `18.44.0-r1`; image: `ghcr.io/taffish/ncbi-datasets:18.44.0-r1`
 - default command: `datasets`; companion: `dataformat`
 - native platforms: `linux/amd64`, `linux/arm64`
 - packaging license: Apache-2.0; NCBI code: Public Domain / United States Government Work
@@ -16,14 +16,14 @@ Package identity:
 The two unmodified official Linux binaries query/download selected NCBI data
 packages, rehydrate dehydrated packages, and format local metadata as TSV or
 XLSX. `dataformat catalog` also inspects package inventories.
-[Upstream v18.43.0](https://github.com/ncbi/datasets/releases/tag/v18.43.0)
-clarifies the meaning of in-part names and the taxonomy name release policy.
-The public repository changes since v18.42.0 are confined to two OpenAPI
-descriptions. The public CLI Go files and module declarations are unchanged.
+[Upstream v18.44.0](https://github.com/ncbi/datasets/releases/tag/v18.44.0)
+reports internal maintenance. The public Git commit is the same as in
+v18.43.0. The two release archives and all four Linux binaries have new
+digests. The hashes below identify the exact downloads.
 This package distributes those executables without modification. Both
-`dataformat version` and `dataformat --version` identify this release as `18.43.0`.
+`dataformat version` and `dataformat --version` identify this release as `18.44.0`.
 Existing taxonomy names reports can include in-part names when supplied by NCBI;
-this is not a new feature introduced by v18.43.0.
+the available names depend on the live record.
 
 ## Scope and Container Contents
 
@@ -42,20 +42,105 @@ No GPU, service port or display setup is required.
 ## Install and Use
 
 Install with the normal TAFFISH Hub command after this candidate is published.
-The pinned install command is `taf install ncbi-datasets 18.43.0-r1`.
-Maintainers can run `taf check` and `taf build` in the source checkout;
-installed users run the wrapper directly:
+The pinned install command is `taf install ncbi-datasets 18.44.0-r1`.
+Maintainers can run `taf check` and `taf build` in the source checkout.
+Installed users run the wrapper directly.
+
+Keep the original reports. Use a new writable directory for each export.
+Even a zero exit code can accompany an empty table or an overwritten input.
 
 ```sh
 taf-ncbi-datasets -- --help
 taf-ncbi-datasets -- --version
 taf-ncbi-datasets datasets summary genome accession GCF_000001405.40 --as-json-lines > human.jsonl
-taf-ncbi-datasets dataformat tsv genome --inputfile human.jsonl --fields accession,organism-name --force > human.tsv
-taf-ncbi-datasets dataformat excel genome --inputfile human.jsonl --fields accession,organism-name --force --outputfile human.xlsx
+taf-ncbi-datasets dataformat tsv genome --inputfile human.jsonl --fields accession,organism-name > human.tsv
+taf-ncbi-datasets dataformat excel genome --inputfile human.jsonl --fields accession,organism-name --outputfile human.xlsx
 taf-ncbi-datasets dataformat tsv sequence --list-templates
 taf-ncbi-datasets datasets summary taxonomy taxon 9606 --as-json-lines > taxonomy.jsonl
-taf-ncbi-datasets dataformat tsv taxonomy --inputfile taxonomy.jsonl --fields tax-id,tax-name,rank --force
+taf-ncbi-datasets dataformat tsv taxonomy --inputfile taxonomy.jsonl --fields tax-id,tax-name,rank
 ```
+
+### Biocollection reports
+
+**Avoid `dataformat excel biocollection` in 18.44.0.** In a synthetic JSONL
+file with one collection under `institution.bioCollections`, two conversions
+failed silently, both with and without `--force`.
+
+- With no template or fields, `dataformat tsv biocollection` returned just
+  two newlines and exited 0.
+- With no fields, `dataformat excel biocollection` reported a save and
+  exited 0. A new worksheet had no rows or cells. Reusing a workbook with
+  four populated cells replaced it with an empty one.
+
+Both formats rejected the `--fields` names from their own help
+(`collection-id,code,name,type,size,url`) and the wildcard `*` with exit 1.
+Excel offers no `--template` option. Keep the source file and use the TSV
+summary template on a copy.
+
+```sh
+taf-ncbi-datasets dataformat tsv biocollection --inputfile biocollection.jsonl --template summary
+```
+
+Compare the collection IDs, column values and row count with the JSONL.
+The example produced a six-column header and one row with ID `123`,
+institution `Museum`, collection `Demo` and code `XYZ`. Collection type
+and country were empty. Check those trailing fields before importing.
+
+### Workbook paths
+
+`dataformat excel genome` requires `--outputfile`. Omitting the option
+gave exit 1. A name without a final lowercase `.xlsx` triggered a warning,
+then the program appended `.xlsx` and wrote the file. In synthetic tests,
+an explicit empty value produced the hidden file `.xlsx`. A dash wrote
+`-.xlsx`, `Test.XLSX` became `Test.XLSX.xlsx` and `report.xlsx.old` became
+`report.xlsx.old.xlsx`.
+
+**Check the actual destination before exporting.** Requesting `test`
+replaced an existing `test.xlsx`. When valid JSONL in `data.xlsx` was
+both the input and the output, the workbook replaced that input. Both
+commands exited 0 without `--force`. Keep originals read-only and choose
+a new, explicit lowercase `.xlsx` path separate from every input.
+With a read-only output mount, a missing parent directory or a directory
+at the target path, the same command can claim success and exit 0 with
+no workbook. Check that the expected file exists in the writable directory.
+Open it and compare the cells with the source.
+
+### Organelle reports
+
+`--force` skips the type-check prompt. In a synthetic organelle report,
+`description` held the invalid enum value `Demo`.
+`dataformat tsv organelle` and `dataformat excel organelle` rejected it
+with exit 1.
+With `--force`, both exited 0 and left Description blank. Run without
+`--force`, correct invalid values against the source schema and check
+the exported values. In a separate valid record, selecting
+`--fields genbank-accession` returned `SYN.2` from `genbank.accession`
+in both formats. A successful conversion alone cannot validate the input.
+
+**Inspect stdout even after exit 0.** In synthetic JSONL tests, omitting
+any one of the `genbank`, `refseq` or `organism` objects made
+`dataformat tsv organelle --template summary` print its header followed by
+`Template error` on stdout. There was no usable data row. Stderr was empty.
+
+The two ways to display a count also gave different results on synthetic
+records with all three objects. With `geneCounts.total` set to 2 and no
+`geneCount`, the explicit `gene-total` field returned 2 while the template's
+Gene count column showed 0. Adding `geneCount` with a value of 7 left
+`gene-total` at 2 and changed Gene count to 7. With neither value supplied,
+`gene-total` was blank and Gene count was 0. These tests do not establish
+that the two counts have the same meaning.
+
+For `geneCounts.total`, use explicit fields on a copy of the JSONL.
+
+```sh
+taf-ncbi-datasets dataformat tsv organelle --inputfile organelle.jsonl --fields genbank-accession,refseq-accession,organism-tax-id,gene-total
+```
+
+Compare each ID and total with the corresponding input record. Missing
+fields can be blank. Verify that each row has four columns, counting empty
+fields, and that the row count matches the input. Discard any output with
+`Template error` or a width different from the header. Check the original
+record before interpreting a zero.
 
 ### Sequence report compatibility
 
@@ -70,22 +155,18 @@ Check a known row against its source before relying on a table. For an older
 report, keep the original and use its matching client or obtain a current
 report. The wrapper leaves the input unchanged.
 
-**Upstream data loss risk in 18.43.0.** With a nonempty synthetic
+**Upstream data loss risk in 18.44.0.** With a nonempty synthetic
 sequence metadata report supplied by file, `dataformat tsv sequence`
 without a template returned only blank lines. `dataformat excel sequence`
 saved a zero-row worksheet, even replacing a populated disposable workbook.
 Both commands exited successfully with no warning. The same tests on a
 synthetic ZIP issued an input warning. The two direct-file failures also
-occurred with v18.42.0. Keep the original report and never use an existing
+occurred with v18.43.0. Keep the original report and never use an existing
 destination. Omitting `--force` does not protect a workbook. To inspect
 sequence TSV, select `--template summary` or `--template summary-no-query`
 and check the row count and Provider column.
 The sequence Excel command accepts neither `--template` nor `--fields`.
 Avoid that command in this build. The package adds no implicit template.
-With `dataformat excel genome`, a missing parent directory or a directory
-at the target path can leave no workbook despite a save message and a zero
-exit code. Create a writable directory first, choose a fresh filename ending
-in lowercase `.xlsx`, check the file exists and read back the cells.
 
 Check every TSV row against the header **including trailing empty fields**.
 The sequence templates returned an extra empty field after Bioproject in
@@ -94,6 +175,8 @@ data row had 11 fields. With `summary-no-query` the widths were 9 and 10.
 The named columns, including Provider for a current input, could be read
 by position. A strict rectangular TSV reader can reject either table.
 Keep the original bytes and reject mismatched widths before importing.
+In the sequence TSV test, `--elide-header` hid the header and left the extra
+field in place. Retain the header when checking widths.
 
 For human-readable query output add `--pretty` to a `datasets summary` command.
 Keep machine-readable `--as-json-lines` output **without** `--pretty` for
@@ -114,7 +197,20 @@ version suffix. Providing even `current` can remove it.
 
 To request taxonomy names, run `taf-ncbi-datasets datasets download taxonomy taxon 9606 --include names --filename names.zip`. Inspect the `names_report.jsonl` in the completed package. The names descriptor can include `inPartNames` where NCBI supplies them; do not assume every taxon has any. This is not a new TSV `--fields` selector. Search suggestions and record contents remain properties of the live NCBI service.
 
-For existing packages use `--package ncbi_dataset.zip` instead of `--inputfile`.
+For a package's default report use `--package ncbi_dataset.zip`. To convert
+a particular genome report from a ZIP, extract that JSONL into a new directory,
+verify its full archive path and contents, then pass the file with
+`--inputfile` alone. Compare the IDs and row count with the source report.
+
+**A short name can select the wrong report.** In a synthetic ZIP containing
+two genome reports, both `dataformat tsv genome` and `dataformat excel genome`
+with `--package` and `--inputfile ncbi_dataset/data/data_report.jsonl`
+reported `no matching files` and exited 1 although that member existed.
+Using `--inputfile data_report.jsonl` with the same ZIP exited 0 and silently
+returned the one record from `ncbi_dataset/data/assembly_data_report.jsonl`.
+The requested report contained two different IDs. Both formats returned
+those two IDs when given that file separately.
+
 With the current TAFFISH shell argument expansion, paths containing spaces need
 literal inner quotes, for example `--inputfile "'input with spaces.jsonl'"`.
 Using a simple filename avoids this core-level quoting limitation.
@@ -129,8 +225,8 @@ or listing the needed fields explicitly restored the expected width in
 these tests. Always check identifiers against the source.
 Use `dataformat tsv taxonomy --help` for the installed release's field list;
 the online command reference can lag a newly published binary.
-Use a new output directory/name: downloads and workbook commands can overwrite
-files. `--force` controls dataformat's type-check prompt, not installation safety.
+Use fresh paths for downloads and workbooks. A download can truncate an
+existing ZIP. `dataformat` can replace a workbook even without `--force`.
 
 ## Command Mode
 
@@ -153,13 +249,41 @@ diagnostic to stderr and printed the literal text `<nil>` to stdout. That
 text is invalid JSON. Discard stdout on any failure. On success, parse the
 JSON and check the expected entries before using the inventory.
 
+**Check the member name independently.** In a ZIP with just one
+`dataset_catalog.json`, `dataformat catalog --package` returned that
+catalog and exited 0 even when `--inputfile` named a nonexistent member.
+This test cannot tell which catalog would be selected in a ZIP with
+several catalogs. List the archive members, verify the intended path,
+then compare the parsed output with the JSON extracted separately from
+that path. Check the listed files against the archive before using it.
+
+### Rehydrating a package safely
+
 Packages normally include metadata and an inventory below `ncbi_dataset/data/`.
-Dehydrated packages omit payload files. Unpack into a new writable host directory
-before `datasets rehydrate --directory DIR`; directory existence is not proof
-of completion. Use `--list` to review package paths, including existing ones.
-The `--match` selector uses a regular expression. Rehydration skips existing
-paths even if their contents are wrong. Verify checksums independently.
-Keep query, retrieval date, checksums and logs with saved results.
+Dehydrated packages omit payload files. Keep the original ZIP and protect
+both the plain and `.gz` destinations. **Unpack into a new writable directory
+for every attempt**, including retries of `datasets rehydrate --directory DIR`.
+
+1. Run `datasets rehydrate --directory DIR --list` to see all listed paths,
+   including existing files. Compare with `fetch.txt` before filtering.
+   With `--list --match`, an invalid regular expression such as `[` and a
+   valid expression with no matches can both exit 0 with empty stdout.
+   Check stderr and compare with the unfiltered list. If the client reports
+   a pattern error, stop and correct the expression.
+2. Keep suspect output separate. In local tests with a synthetic package,
+   an invalid gzip header or a truncated response caused an error but left
+   an empty or partial file at its final path. A short transfer with `--gzip`
+   also left a partial `.gz`. After the server began serving good data,
+   retrying in place skipped these files, reported completion and exited 0
+   without downloading them again.
+3. With `--gzip`, a damaged gzip body matching the declared HTTP length
+   was saved as `.gz` with exit 0. The suffix also depended on the response.
+   When only `sample.txt` existed and `sample.txt.gz` was absent, a
+   `text/plain` response overwrote the existing `sample.txt`.
+4. Before using results, check every expected path, size and checksum
+   against a trusted inventory, including files skipped by the client.
+   Fully decompress compressed files and verify their contents. Keep the
+   query, retrieval date, checksums and logs with the results.
 
 ## Resources and Shared Inputs
 
@@ -231,9 +355,9 @@ dummy value; no real credential is required or recorded.
 
 ## Reproducibility and Build Design
 
-- tag: `v18.43.0`; commit: `baf3d95adfed556bd866898cf5ad4e4ba34b01a8`
-- amd64 archive SHA256: `159a1dd3727e69c9b4d1a49536a178ce1427e0e8ef05906a975fa07ff3298cfb`
-- arm64 archive SHA256: `2ae518fb5c7e25a4623171def7af0e19ebb8098747d7e213d5f4d251ca168047`
+- tag: `v18.44.0`; commit: `baf3d95adfed556bd866898cf5ad4e4ba34b01a8`
+- amd64 archive SHA256: `f4b100e33ecd066aebfc2d4362d42594cf62ef9eef152d7c71f598f1fa5e5cc7`
+- arm64 archive SHA256: `4628e905a6f2989dd823788c56c45584d05e555115932565903391accfa76470`
 - BusyBox `1.37.0-musl` final base and Debian builder are digest-pinned in Dockerfile
 - context: app root, `docker build -f docker/Dockerfile .`, matching canonical Action
 
@@ -241,7 +365,7 @@ Per-platform provenance: `/opt/ncbi-datasets/share/doc/ncbi-datasets/source.txt`
 Official binaries stay unmodified. Build-only tools and downloads do not enter
 the final image. Native build self-checks cover stable executable identity and the integrity of the fixed distribution materials. The full help, formatting, network and read-only tests run after the build. Cross-build layers do not execute target binaries. Provenance records the official ZIP digest for each architecture.
 
-`datasets --version` returns `datasets version: 18.43.0`. Both official `dataformat` version forms return `18.43.0`; the wrapper neither rewrites nor manufactures these strings.
+`datasets --version` returns `datasets version: 18.44.0`. Both official `dataformat` version forms return `18.44.0`; the wrapper neither rewrites nor manufactures these strings.
 
 ## Testing and Candidate Boundary
 

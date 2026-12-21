@@ -4,7 +4,7 @@ set -eu
 trap 'status=$?; if [ "$status" -ne 0 ]; then printf "[FAIL] notice-integrity exit=%s\n" "$status" >&2; fi' 0
 root=${1:-/opt/ncbi-datasets/share/licenses/third-party}
 cd "$root"
-printf '%s\n' '5cdc55c55215a82891c4bd9e1b89b1ad1a78156cad93b33d29547973a0d48a89  SHA256SUMS' | sha256sum -c - >/dev/null
+printf '%s\n' '3ad1fcf44ee1dfc7453f7e07c27a66b10a1a43d13cc873032419907ea7d01b6c  SHA256SUMS' | sha256sum -c - >/dev/null
 sha256sum -c SHA256SUMS >/dev/null
 test "$(find . -type f | wc -l)" -eq 214
 test -z "$(find . -type l)"

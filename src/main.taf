@@ -1,2 +1,2 @@
-<taf-app:container:ghcr.io/taffish/ncbi-datasets:18.43.0-r1>
+<taf-app:container:ghcr.io/taffish/ncbi-datasets:18.44.0-r1>
 datasets ::*ARGV*::

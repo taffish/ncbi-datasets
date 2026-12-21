@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "ncbi_version": "18.43.0",
+  "ncbi_version": "18.44.0",
   "ncbi_commit": "baf3d95adfed556bd866898cf5ad4e4ba34b01a8",
   "coverage": "audited-provider-notices-and-required-source-materials",
   "public_go_mod_sha256": "421c3eb23d6ca0149b86050ca28d8a0e48b94915587453a3d881d8cc6607f2a4",
@@ -16,7 +16,7 @@
       "notices": [
         "github.com/antihax/optional@v1.0.0/LICENSE"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "github.com/araddon/dateparse",
@@ -28,7 +28,7 @@
       "notices": [
         "github.com/araddon/dateparse@v0.0.0-20210429162001-6b43995a97de/LICENSE"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "github.com/docker/go-units",
@@ -40,7 +40,7 @@
       "notices": [
         "github.com/docker/go-units@v0.5.0/LICENSE"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "github.com/gosuri/uiprogress",
@@ -52,7 +52,7 @@
       "notices": [
         "github.com/gosuri/uiprogress@v0.0.1/LICENSE"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "github.com/hashicorp/go-cleanhttp",
@@ -64,7 +64,7 @@
       "notices": [
         "github.com/hashicorp/go-cleanhttp@v0.5.2/LICENSE"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "github.com/hashicorp/go-retryablehttp",
@@ -76,7 +76,7 @@
       "notices": [
         "github.com/hashicorp/go-retryablehttp@v0.7.7/LICENSE"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "github.com/spf13/afero",
@@ -88,7 +88,7 @@
       "notices": [
         "github.com/spf13/afero@v1.11.0/LICENSE.txt"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "github.com/spf13/cobra",
@@ -100,7 +100,7 @@
       "notices": [
         "github.com/spf13/cobra@v1.8.1/LICENSE.txt"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "github.com/spf13/pflag",
@@ -112,7 +112,7 @@
       "notices": [
         "github.com/spf13/pflag@v1.0.5/LICENSE"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "github.com/stretchr/testify",
@@ -124,7 +124,7 @@
       "notices": [
         "github.com/stretchr/testify@v1.9.0/LICENSE"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "github.com/thediveo/enumflag/v2",
@@ -136,7 +136,7 @@
       "notices": [
         "github.com/thediveo/enumflag/v2@v2.0.7/LICENSE"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "gitlab.com/metakeule/fmtdate",
@@ -148,7 +148,7 @@
       "notices": [
         "gitlab.com/metakeule/fmtdate@v1.2.2/LICENSE"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "golang.org/x/exp",
@@ -161,7 +161,7 @@
         "golang.org/x/exp@v0.0.0-20250103183323-7d7fa50e5329/LICENSE",
         "golang.org/x/exp@v0.0.0-20250103183323-7d7fa50e5329/PATENTS"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "golang.org/x/text",
@@ -174,7 +174,7 @@
         "golang.org/x/text@v0.22.0/LICENSE",
         "golang.org/x/text@v0.22.0/PATENTS"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "github.com/davecgh/go-spew",
@@ -186,7 +186,7 @@
       "notices": [
         "github.com/davecgh/go-spew@v1.1.1/LICENSE"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "github.com/gosuri/uilive",
@@ -198,7 +198,7 @@
       "notices": [
         "github.com/gosuri/uilive@v0.0.3/LICENSE"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "github.com/inconshreveable/mousetrap",
@@ -210,7 +210,7 @@
       "notices": [
         "github.com/inconshreveable/mousetrap@v1.1.0/LICENSE"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "github.com/mattn/go-isatty",
@@ -222,7 +222,7 @@
       "notices": [
         "github.com/mattn/go-isatty@v0.0.20/LICENSE"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "github.com/pmezard/go-difflib",
@@ -234,7 +234,7 @@
       "notices": [
         "github.com/pmezard/go-difflib@v1.0.0/LICENSE"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "golang.org/x/sys",
@@ -247,7 +247,7 @@
         "golang.org/x/sys@v0.28.0/LICENSE",
         "golang.org/x/sys@v0.28.0/PATENTS"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     },
     {
       "module": "gopkg.in/yaml.v3",
@@ -260,7 +260,7 @@
         "gopkg.in/yaml.v3@v3.0.1/LICENSE",
         "gopkg.in/yaml.v3@v3.0.1/NOTICE"
       ],
-      "basis": "NCBI v18.43.0 public datasets go.mod; not a dataformat version claim"
+      "basis": "NCBI v18.44.0 public datasets go.mod; not a dataformat version claim"
     }
   ],
   "go": {
@@ -906,7 +906,7 @@
     }
   ],
   "review_files": {
-    "notice-review.md": "723f8039a6530b84c5258429004344c1036e9145939f791c9f429c02a9d9bd08",
-    "binary-providers.json": "62610dae433fdca97375bdf4ba799f468a2bdd03afdf182ab0140e08db83c363"
+    "notice-review.md": "319c499e7867f248db43a064134f9fd6f38709e723c8d53d42c14898656f4c3b",
+    "binary-providers.json": "ef3a545557270d5618f77ba953a3d3b3ce1c1540a254f0ab1d416ec499971037"
   }
 }
