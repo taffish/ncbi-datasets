@@ -41,7 +41,7 @@ write_genome_report() {
 write_sequence_report() {
   output="$1"
   printf '%s\n' \
-    '{"query":["NC_TAFFISH.1"],"sequence":{"accession":"NC_TAFFISH.1","organismName":"TAFFISH test organism","length":1234,"updateDate":"2026-08-10","databaseProvider":"RefSeq","description":"TAFFISH sequence","taxId":424242,"bioprojectAccession":"PRJNA_TAFFISH"}}' \
+    '{"query":["NC_TAFFISH.1"],"sequence":{"accession":"NC_TAFFISH.1","organismName":"TAFFISH test organism","length":1234,"updateDate":"2026-08-10","sourceDatabase":"RefSeq","description":"TAFFISH sequence","taxId":424242,"bioprojectAccession":"PRJNA_TAFFISH"}}' \
     > "$output"
 }
 

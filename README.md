@@ -6,7 +6,7 @@ for TAFFISH. It fixes the client binaries, not the contents of NCBI's live servi
 Package identity:
 
 - command: `taf-ncbi-datasets`; kind: `tool`
-- version: `18.42.0-r1`; image: `ghcr.io/taffish/ncbi-datasets:18.42.0-r1`
+- version: `18.43.0-r1`; image: `ghcr.io/taffish/ncbi-datasets:18.43.0-r1`
 - default command: `datasets`; companion: `dataformat`
 - native platforms: `linux/amd64`, `linux/arm64`
 - packaging license: Apache-2.0; NCBI code: Public Domain / United States Government Work
@@ -16,14 +16,14 @@ Package identity:
 The two unmodified official Linux binaries query/download selected NCBI data
 packages, rehydrate dehydrated packages, and format local metadata as TSV or
 XLSX. `dataformat catalog` also inspects package inventories.
-[Upstream v18.42.0](https://github.com/ncbi/datasets/releases/tag/v18.42.0) removes
-the monkey dependency, updates fungal ANI documentation, and describes internal
-performance and reliability improvements. Public CLI Go source is unchanged from
-v18.41.1; dependency declarations and OpenAPI descriptions have changed.
+[Upstream v18.43.0](https://github.com/ncbi/datasets/releases/tag/v18.43.0)
+clarifies the meaning of in-part names and the taxonomy name release policy.
+The public repository changes since v18.42.0 are confined to two OpenAPI
+descriptions. The public CLI Go files and module declarations are unchanged.
 This package distributes those executables without modification. Both
-`dataformat version` and `dataformat --version` identify this release as `18.42.0`.
+`dataformat version` and `dataformat --version` identify this release as `18.43.0`.
 Existing taxonomy names reports can include in-part names when supplied by NCBI;
-this is not a new feature introduced by this patch release.
+this is not a new feature introduced by v18.43.0.
 
 ## Scope and Container Contents
 
@@ -42,7 +42,7 @@ No GPU, service port or display setup is required.
 ## Install and Use
 
 Install with the normal TAFFISH Hub command after this candidate is published.
-The pinned install command is `taf install ncbi-datasets 18.42.0-r1`.
+The pinned install command is `taf install ncbi-datasets 18.43.0-r1`.
 Maintainers can run `taf check` and `taf build` in the source checkout;
 installed users run the wrapper directly:
 
@@ -57,11 +57,60 @@ taf-ncbi-datasets datasets summary taxonomy taxon 9606 --as-json-lines > taxonom
 taf-ncbi-datasets dataformat tsv taxonomy --inputfile taxonomy.jsonl --fields tax-id,tax-name,rank --force
 ```
 
+### Sequence report compatibility
+
+Check the input schema before formatting a saved sequence report. In
+[v18.43.0](https://github.com/ncbi/datasets/compare/v18.42.0...v18.43.0)
+the sequence metadata key changed from `database_provider` to `source_database`.
+Use `sequence.sourceDatabase` in lower camel case or
+`sequence.source_database` in the original schema spelling. The TSV Provider
+column can be empty even after a successful conversion if only the old key
+is present. When both names occur, the current key supplies the value.
+Check a known row against its source before relying on a table. For an older
+report, keep the original and use its matching client or obtain a current
+report. The wrapper leaves the input unchanged.
+
+**Upstream data loss risk in 18.43.0.** With a nonempty synthetic
+sequence metadata report supplied by file, `dataformat tsv sequence`
+without a template returned only blank lines. `dataformat excel sequence`
+saved a zero-row worksheet, even replacing a populated disposable workbook.
+Both commands exited successfully with no warning. The same tests on a
+synthetic ZIP issued an input warning. The two direct-file failures also
+occurred with v18.42.0. Keep the original report and never use an existing
+destination. Omitting `--force` does not protect a workbook. To inspect
+sequence TSV, select `--template summary` or `--template summary-no-query`
+and check the row count and Provider column.
+The sequence Excel command accepts neither `--template` nor `--fields`.
+Avoid that command in this build. The package adds no implicit template.
+With `dataformat excel genome`, a missing parent directory or a directory
+at the target path can leave no workbook despite a save message and a zero
+exit code. Create a writable directory first, choose a fresh filename ending
+in lowercase `.xlsx`, check the file exists and read back the cells.
+
+Check every TSV row against the header **including trailing empty fields**.
+The sequence templates returned an extra empty field after Bioproject in
+synthetic file, ZIP and stdin tests. With `summary` the header had 10 labels and the
+data row had 11 fields. With `summary-no-query` the widths were 9 and 10.
+The named columns, including Provider for a current input, could be read
+by position. A strict rectangular TSV reader can reject either table.
+Keep the original bytes and reject mismatched widths before importing.
+
 For human-readable query output add `--pretty` to a `datasets summary` command.
 Keep machine-readable `--as-json-lines` output **without** `--pretty` for
 `dataformat`: pretty printing expands records across lines. The upstream pretty
 implementation buffers the response, so prefer ordinary output for large queries.
 This is upstream behavior; the wrapper does not transform the data.
+
+For a record limit use a positive integer or `all`. In a single assembly
+test, `--limit none` (case insensitive) and `--limit 0` each returned a
+count. With `--as-json-lines`, `none` was rejected while `0` exited
+successfully without any output. Avoid count-only limits in line mode.
+Use one identifier per input line with `--inputfile` or `--inputfile -`.
+The reader trims whitespace and skips blank lines. Do not mix positional
+identifiers with the file option. A single positional value can be split on
+commas. Multiple words take a different parsing path, so use one identifier
+per word. Omitting `--assembly-version` preserves an explicitly supplied
+version suffix. Providing even `current` can remove it.
 
 To request taxonomy names, run `taf-ncbi-datasets datasets download taxonomy taxon 9606 --include names --filename names.zip`. Inspect the `names_report.jsonl` in the completed package. The names descriptor can include `inPartNames` where NCBI supplies them; do not assume every taxon has any. This is not a new TSV `--fields` selector. Search suggestions and record contents remain properties of the live NCBI service.
 
@@ -70,6 +119,14 @@ With the current TAFFISH shell argument expansion, paths containing spaces need
 literal inner quotes, for example `--inputfile "'input with spaces.jsonl'"`.
 Using a simple filename avoids this core-level quoting limitation.
 For wildcard taxonomy fields preserve inner quotes too: `--fields "'tax-*'"`.
+For `dataformat tsv taxonomy`, prefer explicit `--fields` over
+`--template tax-summary` and verify alignment. A human taxon 9606
+metadata row matched all 27 `tax-summary` labels. Removing
+`taxonomy.classification` from a disposable copy yielded only 26 fields.
+The final boolean then occupied the position labelled Species taxid.
+A synthetic row reproduced the shift. Restoring the classification
+or listing the needed fields explicitly restored the expected width in
+these tests. Always check identifiers against the source.
 Use `dataformat tsv taxonomy --help` for the installed release's field list;
 the online command reference can lag a newly published binary.
 Use a new output directory/name: downloads and workbook commands can overwrite
@@ -90,10 +147,19 @@ automatic command mode. `--` is appropriate for option-leading arguments like
 | Complete NCBI package | Local metadata/catalog extraction | TSV, XLSX, catalog |
 | NCBI JSON Lines report | Local field/template conversion | TSV or XLSX |
 
+**Check the catalog exit status before parsing stdout.** With a missing or
+zero-byte ZIP, `dataformat catalog --package` exited with status 1, wrote a
+diagnostic to stderr and printed the literal text `<nil>` to stdout. That
+text is invalid JSON. Discard stdout on any failure. On success, parse the
+JSON and check the expected entries before using the inventory.
+
 Packages normally include metadata and an inventory below `ncbi_dataset/data/`.
 Dehydrated packages omit payload files. Unpack into a new writable host directory
 before `datasets rehydrate --directory DIR`; directory existence is not proof
-of completion. Keep query, retrieval date, checksums and logs with saved results.
+of completion. Use `--list` to review package paths, including existing ones.
+The `--match` selector uses a regular expression. Rehydration skips existing
+paths even if their contents are wrong. Verify checksums independently.
+Keep query, retrieval date, checksums and logs with saved results.
 
 ## Resources and Shared Inputs
 
@@ -111,7 +177,9 @@ are explicit project inputs/outputs. Any downstream app using them as a managed
 reference must define its own fixed resource contract.
 
 The upstream downloader validates package structure and normally member
-checksums, but writes the selected output directly. It is not an atomic shared
+checksums, but writes the selected output directly. It can truncate an
+existing destination before a request finishes and delete a damaged ZIP after
+validation fails. Work with fresh filenames. It is not an atomic shared
 installer, and supplies no TAFFISH lock/ready manifest or site idempotence promise.
 Interrupted downloads/rehydration must not be promoted as complete. Do not skip
 member validation for a package that will be shared as complete.
@@ -142,8 +210,15 @@ Linux VMs or a Linux server. Site policy may restrict networking or binds.
 | Read-only input | `TAFFISH_DOCKER_RUN_ARGS='-v /srv/ncbi-inputs:/inputs:ro'` | `TAFFISH_PODMAN_RUN_ARGS='-v /srv/ncbi-inputs:/inputs:ro'` | `TAFFISH_APPTAINER_RUN_ARGS='--bind /srv/ncbi-inputs:/inputs:ro'` |
 | Optional exported API key | `TAFFISH_DOCKER_RUN_ARGS='-e NCBI_API_KEY'` | `TAFFISH_PODMAN_RUN_ARGS='-e NCBI_API_KEY'` | `APPTAINERENV_NCBI_API_KEY` |
 
-Prefix the wrapper command with those assignments; combine network/bind/key
-arguments when needed. For example:
+**Keep API keys out of help output and logs.** When `NCBI_API_KEY` is
+forwarded, upstream `datasets` help can display the value as the default
+for `--api-key`. Do not forward a key when viewing help, recording output or
+sharing a transcript. Use a one-command assignment for a private request.
+For Apptainer, prefix that request with
+`APPTAINERENV_NCBI_API_KEY="$NCBI_API_KEY"`. Clear any persistent forwarding
+settings in your own shell before asking for help.
+
+For a local read, combine the network and input options without a key.
 
 ```sh
 TAFFISH_CONTAINER_BACKEND=podman TAFFISH_PODMAN_RUN_ARGS='--network none -v /srv/ncbi-inputs:/inputs:ro' taf-ncbi-datasets dataformat tsv genome --package /inputs/ncbi_dataset.zip > report.tsv
@@ -156,9 +231,9 @@ dummy value; no real credential is required or recorded.
 
 ## Reproducibility and Build Design
 
-- tag: `v18.42.0`; commit: `596112420eecfe8cf4ead6e02b5a563efa4ff35f`
-- amd64 archive SHA256: `3f8ca3d1ec9b5b8ebdd5dc89e927745526ddfb536586033ed33fdf28e1af1b32`
-- arm64 archive SHA256: `9729e330cb69ad4c363d5af49284aeaf3e98ef830886393eb9aafcc99f81fb90`
+- tag: `v18.43.0`; commit: `baf3d95adfed556bd866898cf5ad4e4ba34b01a8`
+- amd64 archive SHA256: `159a1dd3727e69c9b4d1a49536a178ce1427e0e8ef05906a975fa07ff3298cfb`
+- arm64 archive SHA256: `2ae518fb5c7e25a4623171def7af0e19ebb8098747d7e213d5f4d251ca168047`
 - BusyBox `1.37.0-musl` final base and Debian builder are digest-pinned in Dockerfile
 - context: app root, `docker build -f docker/Dockerfile .`, matching canonical Action
 
@@ -166,7 +241,7 @@ Per-platform provenance: `/opt/ncbi-datasets/share/doc/ncbi-datasets/source.txt`
 Official binaries stay unmodified. Build-only tools and downloads do not enter
 the final image. Native build self-checks cover stable executable identity and the integrity of the fixed distribution materials. The full help, formatting, network and read-only tests run after the build. Cross-build layers do not execute target binaries. Provenance records the official ZIP digest for each architecture.
 
-`datasets --version` returns `datasets version: 18.42.0`. Both official `dataformat` version forms return `18.42.0`; the wrapper neither rewrites nor manufactures these strings.
+`datasets --version` returns `datasets version: 18.43.0`. Both official `dataformat` version forms return `18.43.0`; the wrapper neither rewrites nor manufactures these strings.
 
 ## Testing and Candidate Boundary
 
@@ -192,8 +267,8 @@ claim exact dependency versions or determine vulnerability status. The observed
 libraries' permissive notice requirements can be addressed without requiring
 NCBI to publish all private application source or reply to a request first.
 Any subsequently identified component or concrete unmet obligation requires
-renewed review. Upstream has removed `bou.ke/monkey` from the public dependency
-declarations in this release; its code is not downloaded or distributed.
+renewed review. Upstream removed `bou.ke/monkey` from its public dependency
+declarations in v18.42.0. The build continues to exclude that code.
 
 This package’s release notes record the measured image sizes, offline and real-wrapper checks. Small online metadata requests exercise connectivity at validation time; they do not certify future service availability, production data, or the scientific accuracy of individual NCBI records. View downloads as user-selected artifacts and retain their provenance.
 
@@ -214,6 +289,11 @@ comments describe investigation and safe recovery/update boundaries.
   package; dehydrated archives are not complete downloads.
 - Network/rate-limit error: follow site and NCBI service guidance. An API key
   does not guarantee access; do not expose it in logs or shared files.
+- Rootless Podman networking can fail to open a namespace with pasta.
+  Where installed and permitted, try
+  `TAFFISH_PODMAN_RUN_ARGS='--network slirp4netns'` for an online query.
+  Keep any necessary volume arguments. This selects a different network
+  for that invocation only.
 - Apptainer online queries: use normal wrapper networking. Diagnostic
   `--no-mount bind-paths` can suppress host DNS configuration; it is appropriate
   for isolated offline checks, not a required runtime option for this app.
