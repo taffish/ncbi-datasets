@@ -6,7 +6,7 @@ for TAFFISH. It fixes the client binaries, not the contents of NCBI's live servi
 Package identity:
 
 - command: `taf-ncbi-datasets`; kind: `tool`
-- version: `18.44.0-r1`; image: `ghcr.io/taffish/ncbi-datasets:18.44.0-r1`
+- version: `18.44.1-r1`; image: `ghcr.io/taffish/ncbi-datasets:18.44.1-r1`
 - default command: `datasets`; companion: `dataformat`
 - native platforms: `linux/amd64`, `linux/arm64`
 - packaging license: Apache-2.0; NCBI code: Public Domain / United States Government Work
@@ -16,12 +16,12 @@ Package identity:
 The two unmodified official Linux binaries query/download selected NCBI data
 packages, rehydrate dehydrated packages, and format local metadata as TSV or
 XLSX. `dataformat catalog` also inspects package inventories.
-[Upstream v18.44.0](https://github.com/ncbi/datasets/releases/tag/v18.44.0)
+[Upstream v18.44.1](https://github.com/ncbi/datasets/releases/tag/v18.44.1)
 reports internal maintenance. The public Git commit is the same as in
-v18.43.0. The two release archives and all four Linux binaries have new
+v18.44.0. The two release archives and all four Linux binaries have new
 digests. The hashes below identify the exact downloads.
 This package distributes those executables without modification. Both
-`dataformat version` and `dataformat --version` identify this release as `18.44.0`.
+`dataformat version` and `dataformat --version` identify this release as `18.44.1`.
 Existing taxonomy names reports can include in-part names when supplied by NCBI;
 the available names depend on the live record.
 
@@ -42,12 +42,44 @@ No GPU, service port or display setup is required.
 ## Install and Use
 
 Install with the normal TAFFISH Hub command after this candidate is published.
-The pinned install command is `taf install ncbi-datasets 18.44.0-r1`.
+The pinned install command is `taf install ncbi-datasets 18.44.1-r1`.
 Maintainers can run `taf check` and `taf build` in the source checkout.
 Installed users run the wrapper directly.
 
 Keep the original reports. Use a new writable directory for each export.
 Even a zero exit code can accompany an empty table or an overwritten input.
+
+### Check the arguments before a query or download
+
+Give `datasets summary` and `datasets download` only real identifiers or
+names as search terms. Keep options separate. The client recognizes options
+even after an ID. Pasting `-h`, `--help` or `--version` into a list can end the
+request with help or version text. A stray `--` ends normal option parsing,
+so a later `--preview` may lose its effect. Where preview is supported,
+put it before the terms. For `dataformat help`, supply a real topic such as
+`tsv`. The word `--help` asks for help on the help command itself.
+
+**Verify the final ZIP path.** In a taxonomy names request, the words
+`9606 --filename disposable.zip` selected `disposable.zip` even when all
+three came from the list of search terms. This replaced an existing file.
+The default name is `ncbi_dataset.zip`. The client can truncate the selected
+file and delete it if ZIP validation fails. Pass `--filename` separately,
+check the working directory and resolved path, and use a fresh filename in
+an empty directory. Inspect the downloaded members before use.
+
+For `datasets` commands that accept identifier files, `--inputfile -` reads
+standard input and may wait for it, even if a file named `-` exists.
+Use `--inputfile ./-` for that file. Use a bare dash only for an intended pipe.
+
+**Protect JSON Lines.** Before parsing options, `datasets` scans every
+argument for the exact words `--pretty`, `--pretty=true` and `--pretty=1`,
+including option values and words after `--`. Any match enables buffering
+and can split a single `datasets summary --as-json-lines` record across
+many lines. Avoid those words as values. For a file named `--pretty`, use
+`--inputfile ./--pretty` or an absolute path visible inside the container.
+Check that each output line parses as one JSON object before conversion.
+
+### Common commands
 
 ```sh
 taf-ncbi-datasets -- --help
@@ -62,7 +94,7 @@ taf-ncbi-datasets dataformat tsv taxonomy --inputfile taxonomy.jsonl --fields ta
 
 ### Biocollection reports
 
-**Avoid `dataformat excel biocollection` in 18.44.0.** In a synthetic JSONL
+**Avoid `dataformat excel biocollection` in 18.44.1.** In a synthetic JSONL
 file with one collection under `institution.bioCollections`, two conversions
 failed silently, both with and without `--force`.
 
@@ -155,13 +187,13 @@ Check a known row against its source before relying on a table. For an older
 report, keep the original and use its matching client or obtain a current
 report. The wrapper leaves the input unchanged.
 
-**Upstream data loss risk in 18.44.0.** With a nonempty synthetic
+**Upstream data loss risk in 18.44.1.** With a nonempty synthetic
 sequence metadata report supplied by file, `dataformat tsv sequence`
 without a template returned only blank lines. `dataformat excel sequence`
 saved a zero-row worksheet, even replacing a populated disposable workbook.
 Both commands exited successfully with no warning. The same tests on a
 synthetic ZIP issued an input warning. The two direct-file failures also
-occurred with v18.43.0. Keep the original report and never use an existing
+occurred with v18.44.0. Keep the original report and never use an existing
 destination. Omitting `--force` does not protect a workbook. To inspect
 sequence TSV, select `--template summary` or `--template summary-no-query`
 and check the row count and Provider column.
@@ -179,10 +211,9 @@ In the sequence TSV test, `--elide-header` hid the header and left the extra
 field in place. Retain the header when checking widths.
 
 For human-readable query output add `--pretty` to a `datasets summary` command.
-Keep machine-readable `--as-json-lines` output **without** `--pretty` for
-`dataformat`: pretty printing expands records across lines. The upstream pretty
-implementation buffers the response, so prefer ordinary output for large queries.
-This is upstream behavior; the wrapper does not transform the data.
+For large queries or JSON Lines intended for `dataformat`, avoid pretty
+printing and [check all arguments](#check-the-arguments-before-a-query-or-download).
+The client buffers and reformats the response. The wrapper passes it through.
 
 For a record limit use a positive integer or `all`. In a single assembly
 test, `--limit none` (case insensitive) and `--limit 0` each returned a
@@ -355,9 +386,9 @@ dummy value; no real credential is required or recorded.
 
 ## Reproducibility and Build Design
 
-- tag: `v18.44.0`; commit: `baf3d95adfed556bd866898cf5ad4e4ba34b01a8`
-- amd64 archive SHA256: `f4b100e33ecd066aebfc2d4362d42594cf62ef9eef152d7c71f598f1fa5e5cc7`
-- arm64 archive SHA256: `4628e905a6f2989dd823788c56c45584d05e555115932565903391accfa76470`
+- tag: `v18.44.1`; commit: `baf3d95adfed556bd866898cf5ad4e4ba34b01a8`
+- amd64 archive SHA256: `a77e7f1f40e889a268af7578aaeab5f39b6a0bbd2afe7c6d086ed317a55fe0dc`
+- arm64 archive SHA256: `5b282c472e4a946b374f87a88173ed892fec7c7bab87e315a80c3e2e1a4a1a3a`
 - BusyBox `1.37.0-musl` final base and Debian builder are digest-pinned in Dockerfile
 - context: app root, `docker build -f docker/Dockerfile .`, matching canonical Action
 
@@ -365,7 +396,7 @@ Per-platform provenance: `/opt/ncbi-datasets/share/doc/ncbi-datasets/source.txt`
 Official binaries stay unmodified. Build-only tools and downloads do not enter
 the final image. Native build self-checks cover stable executable identity and the integrity of the fixed distribution materials. The full help, formatting, network and read-only tests run after the build. Cross-build layers do not execute target binaries. Provenance records the official ZIP digest for each architecture.
 
-`datasets --version` returns `datasets version: 18.44.0`. Both official `dataformat` version forms return `18.44.0`; the wrapper neither rewrites nor manufactures these strings.
+`datasets --version` returns `datasets version: 18.44.1`. Both official `dataformat` version forms return `18.44.1`; the wrapper neither rewrites nor manufactures these strings.
 
 ## Testing and Candidate Boundary
 

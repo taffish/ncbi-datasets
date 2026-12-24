@@ -1,4 +1,4 @@
-# NCBI Datasets 18.44.0：第三方告知复核
+# NCBI Datasets 18.44.1：第三方告知复核
 
 这是固定候选的封装告知审查，不是完整二进制 SBOM，也不是法律保证。
 上游两个程序原样分发；包内的 NCBI Public Domain 告知只覆盖 NCBI 自有部分，
@@ -20,9 +20,9 @@
   （grpc-gateway 的 LICENSE.txt）。历史原文/commit/digest 均保留。参考源码版本只用于
   定位告知文本；实际 dataformat 依赖版本未知，字段保持 null，不能用于漏洞版本判断。
 
-## 本次更新差异复核（2026-12-21）
+## 本次更新差异复核（2026-12-23）
 
-官方 v18.44.0 和 v18.43.0 均指向 baf3d95adfed556bd866898cf5ad4e4ba34b01a8。
+官方 v18.44.1 和 v18.44.0 均指向 baf3d95adfed556bd866898cf5ad4e4ba34b01a8。
 上游记录了内部维护。公开源码归档逐字节一致，go.mod 和 go.sum 与原件一致。
 包内 NCBI 告知仅少上游文件末尾的空白行。两份 Linux ZIP 分别按本版 Release
 的 SHA256 和字节数校验。四个静态 ELF 的 SHA256 均变化。逐份重查
