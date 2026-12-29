@@ -1,47 +1,40 @@
-# ncbi-datasets
+# NCBI Datasets
 
-`ncbi-datasets` packages the official [NCBI Datasets CLI](https://github.com/ncbi/datasets)
-for TAFFISH. It fixes the client binaries, not the contents of NCBI's live services.
+NCBI Datasets retrieves biological data packages from NCBI and formats their metadata as reports or tables.
 
-Package identity:
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-- command: `taf-ncbi-datasets`; kind: `tool`
-- version: `18.44.1-r1`; image: `ghcr.io/taffish/ncbi-datasets:18.44.1-r1`
-- default command: `datasets`; companion: `dataformat`
-- native platforms: `linux/amd64`, `linux/arm64`
-- packaging license: Apache-2.0; NCBI code: Public Domain / United States Government Work
+**TAFFISH Tool** · `ncbi-datasets` · `18.44.1-r1` · [Upstream](https://www.ncbi.nlm.nih.gov/datasets/) · [TAFFISH Hub](https://taffish.github.io/en/apps/ncbi-datasets/18.44.1-r1/)
 
-## What This App Packages
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
-The two unmodified official Linux binaries query/download selected NCBI data
-packages, rehydrate dehydrated packages, and format local metadata as TSV or
-XLSX. `dataformat catalog` also inspects package inventories.
-[Upstream v18.44.1](https://github.com/ncbi/datasets/releases/tag/v18.44.1)
-reports internal maintenance. The public Git commit is the same as in
-v18.44.0. The two release archives and all four Linux binaries have new
-digests. The hashes below identify the exact downloads.
-This package distributes those executables without modification. Both
-`dataformat version` and `dataformat --version` identify this release as `18.44.1`.
-Existing taxonomy names reports can include in-part names when supplied by NCBI;
-the available names depend on the live record.
+## Installation
 
-## Scope and Container Contents
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
 
-The app exposes the official CLI command surface, sequence-report templates,
-catalog extraction and optional API-key support. Static Go binaries run in a
-BusyBox musl image with CA certificates, NCBI's notice, provenance, known
-third-party notices/source archives and synthetic smoke fixtures. No Conda,
-Python, compiler, database or model is bundled in the final runtime.
+Container platforms: `linux/amd64`, `linux/arm64`.
 
-Official archives contain only `datasets` and `dataformat`. Official installation
-instructions and public build targets do not supply a local GUI, optional GUI
-extra or desktop companion. NCBI's hosted web portal is a separate external
-service, not a bundled local GUI. XLSX is a file output, not a spreadsheet app.
-No GPU, service port or display setup is required.
+```sh
+taf update
+taf install ncbi-datasets 18.44.1-r1
+```
 
-## Install and Use
+## Quick Start
 
-Install with the normal TAFFISH Hub command after this candidate is published.
+Use a genome summary in `human.jsonl`, with one NCBI JSON object per line, and a new output path for `human.tsv`.
+
+```sh
+taf-ncbi-datasets-v18.44.1-r1 dataformat tsv genome --inputfile human.jsonl --fields accession,organism-name > human.tsv
+```
+
+Check that `human.tsv` contains the expected accession and organism name, not just column headings.
+
+## Usage
+
+<details>
+<summary>Install and Use</summary>
+
+Install from TAFFISH Hub.
 The pinned install command is `taf install ncbi-datasets 18.44.1-r1`.
 Maintainers can run `taf check` and `taf build` in the source checkout.
 Installed users run the wrapper directly.
@@ -49,7 +42,7 @@ Installed users run the wrapper directly.
 Keep the original reports. Use a new writable directory for each export.
 Even a zero exit code can accompany an empty table or an overwritten input.
 
-### Check the arguments before a query or download
+#### Check the arguments before a query or download
 
 Give `datasets summary` and `datasets download` only real identifiers or
 names as search terms. Keep options separate. The client recognizes options
@@ -79,7 +72,7 @@ many lines. Avoid those words as values. For a file named `--pretty`, use
 `--inputfile ./--pretty` or an absolute path visible inside the container.
 Check that each output line parses as one JSON object before conversion.
 
-### Common commands
+#### Common commands
 
 ```sh
 taf-ncbi-datasets -- --help
@@ -92,7 +85,7 @@ taf-ncbi-datasets datasets summary taxonomy taxon 9606 --as-json-lines > taxonom
 taf-ncbi-datasets dataformat tsv taxonomy --inputfile taxonomy.jsonl --fields tax-id,tax-name,rank
 ```
 
-### Biocollection reports
+#### Biocollection reports
 
 **Avoid `dataformat excel biocollection` in 18.44.1.** In a synthetic JSONL
 file with one collection under `institution.bioCollections`, two conversions
@@ -118,7 +111,7 @@ The example produced a six-column header and one row with ID `123`,
 institution `Museum`, collection `Demo` and code `XYZ`. Collection type
 and country were empty. Check those trailing fields before importing.
 
-### Workbook paths
+#### Workbook paths
 
 `dataformat excel genome` requires `--outputfile`. Omitting the option
 gave exit 1. A name without a final lowercase `.xlsx` triggered a warning,
@@ -137,7 +130,7 @@ at the target path, the same command can claim success and exit 0 with
 no workbook. Check that the expected file exists in the writable directory.
 Open it and compare the cells with the source.
 
-### Organelle reports
+#### Organelle reports
 
 `--force` skips the type-check prompt. In a synthetic organelle report,
 `description` held the invalid enum value `Demo`.
@@ -174,7 +167,7 @@ fields, and that the row count matches the input. Discard any output with
 `Template error` or a width different from the header. Check the original
 record before interpreting a zero.
 
-### Sequence report compatibility
+#### Sequence report compatibility
 
 Check the input schema before formatting a saved sequence report. In
 [v18.43.0](https://github.com/ncbi/datasets/compare/v18.42.0...v18.43.0)
@@ -259,12 +252,54 @@ the online command reference can lag a newly published binary.
 Use fresh paths for downloads and workbooks. A download can truncate an
 existing ZIP. `dataformat` can replace a workbook even without `--force`.
 
-## Command Mode
+</details>
+
+### Command Mode
 
 `summary`, `download` and `rehydrate` are subcommands, not executables. Include
 `datasets` explicitly. `taf-ncbi-datasets -- summary ...` does not reliably bypass
 automatic command mode. `--` is appropriate for option-leading arguments like
 `--help`. The entrypoint remains a two-line container tag plus `datasets ::*ARGV*::`.
+
+### Backend Usage and Capability Matrix
+
+Select `TAFFISH_CONTAINER_BACKEND=docker`, `podman` or `apptainer`. All use the
+same CLI arguments. Apptainer requires native Linux; on macOS use Docker/Podman
+Linux VMs or a Linux server. Site policy may restrict networking or binds.
+
+| Capability | Docker | Podman | Apptainer |
+| --- | --- | --- | --- |
+| NCBI HTTPS | Default engine network | Default engine network | Host/site network |
+| Offline formatting | `TAFFISH_DOCKER_RUN_ARGS='--network none'` | `TAFFISH_PODMAN_RUN_ARGS='--network none'` | `TAFFISH_APPTAINER_RUN_ARGS='--net --network none'` where permitted |
+| Read-only input | `TAFFISH_DOCKER_RUN_ARGS='-v /srv/ncbi-inputs:/inputs:ro'` | `TAFFISH_PODMAN_RUN_ARGS='-v /srv/ncbi-inputs:/inputs:ro'` | `TAFFISH_APPTAINER_RUN_ARGS='--bind /srv/ncbi-inputs:/inputs:ro'` |
+| Optional exported API key | `TAFFISH_DOCKER_RUN_ARGS='-e NCBI_API_KEY'` | `TAFFISH_PODMAN_RUN_ARGS='-e NCBI_API_KEY'` | `APPTAINERENV_NCBI_API_KEY` |
+
+**Keep API keys out of help output and logs.** When `NCBI_API_KEY` is
+forwarded, upstream `datasets` help can display the value as the default
+for `--api-key`. Do not forward a key when viewing help, recording output or
+sharing a transcript. Use a one-command assignment for a private request.
+For Apptainer, prefix that request with
+`APPTAINERENV_NCBI_API_KEY="$NCBI_API_KEY"`. Clear any persistent forwarding
+settings in your own shell before asking for help.
+
+For a local read, combine the network and input options without a key.
+
+```sh
+TAFFISH_CONTAINER_BACKEND=podman TAFFISH_PODMAN_RUN_ARGS='--network none -v /srv/ncbi-inputs:/inputs:ro' taf-ncbi-datasets dataformat tsv genome --package /inputs/ncbi_dataset.zip > report.tsv
+```
+
+Help includes all three shortest bind forms. Inputs remain read-only and the
+current directory is the writable output location. No `VOLUME`, writable SIF
+overlay, runtime `chmod` or root privileges are required. API-key tests use a
+dummy value; no real credential is required or recorded.
+
+### TAFFISH help
+
+```sh
+taf-ncbi-datasets-v18.44.1-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/ncbi-datasets/18.44.1-r1/) for the original help and, where available, structured guides, parameters and command previews.
 
 ## Inputs and Outputs
 
@@ -288,7 +323,7 @@ several catalogs. List the archive members, verify the intended path,
 then compare the parsed output with the JSON extracted separately from
 that path. Check the listed files against the archive before using it.
 
-### Rehydrating a package safely
+#### Rehydrating a package safely
 
 Packages normally include metadata and an inventory below `ncbi_dataset/data/`.
 Dehydrated packages omit payload files. Keep the original ZIP and protect
@@ -316,7 +351,7 @@ for every attempt**, including retries of `datasets rehydrate --directory DIR`.
    Fully decompress compressed files and verify their contents. Keep the
    query, retrieval date, checksums and logs with the results.
 
-## Resources and Shared Inputs
+### Resources and Shared Inputs
 
 Resource classification: **project-specific query results/input artifacts**, not
 a CLI-installed database/model or selectable family required for inference. The
@@ -352,39 +387,62 @@ Software permission does not determine rights in downloaded records. Follow
 record-specific attribution/usage conditions before sharing or redistribution.
 No downloaded biological data or API key is embedded in the image.
 
-## Backend Usage and Capability Matrix
+## Technical Details
 
-Select `TAFFISH_CONTAINER_BACKEND=docker`, `podman` or `apptainer`. All use the
-same CLI arguments. Apptainer requires native Linux; on macOS use Docker/Podman
-Linux VMs or a Linux server. Site policy may restrict networking or binds.
+Release: [v18.44.1-r1](https://github.com/taffish/ncbi-datasets/tree/v18.44.1-r1) · [Package manifest](https://github.com/taffish/ncbi-datasets/blob/98808e8a611e5807178956da9cb6263f594088f6/taffish.toml) · Image: `ghcr.io/taffish/ncbi-datasets:18.44.1-r1`
 
-| Capability | Docker | Podman | Apptainer |
-| --- | --- | --- | --- |
-| NCBI HTTPS | Default engine network | Default engine network | Host/site network |
-| Offline formatting | `TAFFISH_DOCKER_RUN_ARGS='--network none'` | `TAFFISH_PODMAN_RUN_ARGS='--network none'` | `TAFFISH_APPTAINER_RUN_ARGS='--net --network none'` where permitted |
-| Read-only input | `TAFFISH_DOCKER_RUN_ARGS='-v /srv/ncbi-inputs:/inputs:ro'` | `TAFFISH_PODMAN_RUN_ARGS='-v /srv/ncbi-inputs:/inputs:ro'` | `TAFFISH_APPTAINER_RUN_ARGS='--bind /srv/ncbi-inputs:/inputs:ro'` |
-| Optional exported API key | `TAFFISH_DOCKER_RUN_ARGS='-e NCBI_API_KEY'` | `TAFFISH_PODMAN_RUN_ARGS='-e NCBI_API_KEY'` | `APPTAINERENV_NCBI_API_KEY` |
+<details>
+<summary>Package overview</summary>
 
-**Keep API keys out of help output and logs.** When `NCBI_API_KEY` is
-forwarded, upstream `datasets` help can display the value as the default
-for `--api-key`. Do not forward a key when viewing help, recording output or
-sharing a transcript. Use a one-command assignment for a private request.
-For Apptainer, prefix that request with
-`APPTAINERENV_NCBI_API_KEY="$NCBI_API_KEY"`. Clear any persistent forwarding
-settings in your own shell before asking for help.
+`ncbi-datasets` packages the official [NCBI Datasets CLI](https://github.com/ncbi/datasets)
+for TAFFISH. It fixes the client binaries, not the contents of NCBI's live services.
 
-For a local read, combine the network and input options without a key.
+Package identity:
 
-```sh
-TAFFISH_CONTAINER_BACKEND=podman TAFFISH_PODMAN_RUN_ARGS='--network none -v /srv/ncbi-inputs:/inputs:ro' taf-ncbi-datasets dataformat tsv genome --package /inputs/ncbi_dataset.zip > report.tsv
-```
+- command: `taf-ncbi-datasets`; kind: `tool`
+- version: `18.44.1-r1`; image: `ghcr.io/taffish/ncbi-datasets:18.44.1-r1`
+- default command: `datasets`; companion: `dataformat`
+- native platforms: `linux/amd64`, `linux/arm64`
+- packaging license: Apache-2.0; NCBI code: Public Domain / United States Government Work
 
-Help includes all three shortest bind forms. Inputs remain read-only and the
-current directory is the writable output location. No `VOLUME`, writable SIF
-overlay, runtime `chmod` or root privileges are required. API-key tests use a
-dummy value; no real credential is required or recorded.
+</details>
 
-## Reproducibility and Build Design
+<details>
+<summary>What This App Packages</summary>
+
+The two unmodified official Linux binaries query/download selected NCBI data
+packages, rehydrate dehydrated packages, and format local metadata as TSV or
+XLSX. `dataformat catalog` also inspects package inventories.
+[Upstream v18.44.1](https://github.com/ncbi/datasets/releases/tag/v18.44.1)
+reports internal maintenance. The public Git commit is the same as in
+v18.44.0. The two release archives and all four Linux binaries have new
+digests. The hashes below identify the exact downloads.
+This package distributes those executables without modification. Both
+`dataformat version` and `dataformat --version` identify this release as `18.44.1`.
+Existing taxonomy names reports can include in-part names when supplied by NCBI;
+the available names depend on the live record.
+
+</details>
+
+<details>
+<summary>Scope and Container Contents</summary>
+
+The app exposes the official CLI command surface, sequence-report templates,
+catalog extraction and optional API-key support. Static Go binaries run in a
+BusyBox musl image with CA certificates, NCBI's notice, provenance, known
+third-party notices/source archives and synthetic smoke fixtures. No Conda,
+Python, compiler, database or model is bundled in the final runtime.
+
+Official archives contain only `datasets` and `dataformat`. Official installation
+instructions and public build targets do not supply a local GUI, optional GUI
+extra or desktop companion. NCBI's hosted web portal is a separate external
+service, not a bundled local GUI. XLSX is a file output, not a spreadsheet app.
+No GPU, service port or display setup is required.
+
+</details>
+
+<details>
+<summary>Reproducibility and Build Design</summary>
 
 - tag: `v18.44.1`; commit: `baf3d95adfed556bd866898cf5ad4e4ba34b01a8`
 - amd64 archive SHA256: `a77e7f1f40e889a268af7578aaeab5f39b6a0bbd2afe7c6d086ed317a55fe0dc`
@@ -398,7 +456,10 @@ the final image. Native build self-checks cover stable executable identity and t
 
 `datasets --version` returns `datasets version: 18.44.1`. Both official `dataformat` version forms return `18.44.1`; the wrapper neither rewrites nor manufactures these strings.
 
-## Testing and Candidate Boundary
+</details>
+
+<details>
+<summary>Testing and Candidate Boundary</summary>
 
 Independent offline smoke covers commands, versions/provenance, ordinary help,
 synthetic genome/sequence/taxonomy metadata to TSV, XLSX zip integrity/contents, and
@@ -434,6 +495,8 @@ from runtime. Fixed URLs and hashes identify expected bytes but cannot guarantee
 future availability; the builder's Debian APT repository is live. Dockerfile
 comments describe investigation and safe recovery/update boundaries.
 
+</details>
+
 ## Troubleshooting
 
 - Subcommand missing: name `datasets` explicitly after the wrapper.
@@ -454,6 +517,10 @@ comments describe investigation and safe recovery/update boundaries.
   for isolated offline checks, not a required runtime option for this app.
 
 ## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: Public Domain / United States Government Work.
 
 Packaging is Apache-2.0. NCBI's Public Domain notice text is retained at
 `/opt/ncbi-datasets/share/licenses/ncbi-datasets/LICENSE.md`. The reviewed notice
@@ -482,3 +549,7 @@ across the tree of life with NCBI Datasets*. Scientific Data. 2024;11:732.
 Further help: [CLI manual](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/command-line-tools/),
 [package reference](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/reference-docs/data-packages/),
 [API keys](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/api/api-keys/).
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
