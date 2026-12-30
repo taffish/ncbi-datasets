@@ -8,6 +8,15 @@ NCBI Datasets retrieves biological data packages from NCBI and formats their met
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+**NCBI Datasets 18.44.1** provides two commands. Put the selected name after the TAFFISH launcher.
+
+- `datasets` queries NCBI and downloads data packages over the network. A failed validation can delete the destination ZIP.
+- `dataformat` converts reports to TSV or Excel. Some exports can clear cells or produce empty results even on success.
+
+Use new output paths and verify the saved files.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
