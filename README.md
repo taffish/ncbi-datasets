@@ -8,7 +8,7 @@ NCBI Datasets is developed by the [NCBI Datasets project](https://www.ncbi.nlm.n
 
 **TAFFISH Tool** · `ncbi-datasets` · `18.44.1-r1`
 
-📖 **Usage guide** — Explore commands and parameters on [TAFFISH Hub](https://taffish.github.io/en/apps/ncbi-datasets/18.44.1-r1/).\
+📖 **Usage guide** — See how to install and use this version on [TAFFISH Hub](https://taffish.github.io/en/apps/ncbi-datasets/18.44.1-r1/).\
 📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/ncbi-datasets) and [GHCR](https://github.com/taffish/ncbi-datasets/pkgs/container/ncbi-datasets).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
